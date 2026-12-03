@@ -244,16 +244,18 @@ footer{margin-top:72px;font-family:var(--mono);font-size:12px;letter-spacing:.1e
     <div class="when">04</div>
     <div>
       <h3>
-        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1540" target="_blank" rel="noopener noreferrer"><span class="zh">JSBSim F-16 襟副翼修正</span><span class="en">JSBSim F-16 Flaperon Fix</span></a>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pulls?q=is%3Apr+author%3ABigBlueW" target="_blank" rel="noopener noreferrer"><span class="zh">JSBSim 漏洞回報</span><span class="en">JSBSim Bug Reports</span></a>
       </h3>
       <p>
-        <span class="zh">訓練空戰 AI 時，發現 JSBSim 官方 F-16 模型的襟副翼混合有誤：左右訊號相加而不是相減，襟翼互相抵消，副翼卻被當成襟翼去算阻力和升力，於是一側副翼會產生推力。追到 2010 年的一次同步之後，向上游送出修正。</span>
-        <span class="en">While training air-combat agents, found that the flaperon mixing in JSBSim's stock F-16 model adds the left and right signals instead of subtracting them: the flaps cancel out, and the aileron deflection is fed into the flap drag and lift terms, so one aileron produces thrust. Traced it to a 2010 sync and sent a fix upstream.</span>
+        <span class="zh">訓練空戰 AI 時，在 JSBSim 官方 F-16 模型裡找到幾個錯誤，整理後送回上游：襟副翼混合把左右訊號相加，副翼被當成襟翼去算阻力和升力；模型也少了側滑造成的阻力，這個修正已被合併，後續再補上相關的係數。</span>
+        <span class="en">While training air-combat agents, found several errors in JSBSim's stock F-16 model and sent fixes upstream: the flaperon mixing adds the left and right signals, so aileron deflection is counted as flap drag and lift; and the model had no drag from sideslip — that fix was merged, with the related coefficients following.</span>
       </p>
       <div class="note"><span class="zh">★ JSBSim：GitHub 上 2.3k 星的開源飛行動力學模型</span><span class="en">★ JSBSim: an open-source flight dynamics model, 2.3k stars on GitHub</span></div>
-      <div class="tags">JSBSim · Flight Control · Open Source Contribution</div>
+      <div class="tags">JSBSim · F-16 · Flight Dynamics · Open Source Contribution</div>
       <div class="more">
-        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1540" target="_blank" rel="noopener noreferrer">Pull Request #1540 ↗</a>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1540" target="_blank" rel="noopener noreferrer"><span class="zh">#1540 襟副翼混合</span><span class="en">#1540 Flaperon mix</span> ↗</a>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1557" target="_blank" rel="noopener noreferrer"><span class="zh">#1557 側滑阻力（已合併）</span><span class="en">#1557 Sideslip drag (merged)</span> ↗</a>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1562" target="_blank" rel="noopener noreferrer"><span class="zh">#1562 側滑係數補充</span><span class="en">#1562 Sideslip follow-up</span> ↗</a>
       </div>
     </div>
   </div>
@@ -262,7 +264,7 @@ footer{margin-top:72px;font-family:var(--mono);font-size:12px;letter-spacing:.1e
     <div class="when">05</div>
     <div>
       <h3>
-        <a href="https://github.com/bigbluew/ncku-moodle-keeper" target="_blank" rel="noopener noreferrer">NCKU Moodle Keeper</a>
+        <a href="https://chromewebstore.google.com/detail/ncku-moodle-keeper/npnhndaifpmkbolbkplmclenjejjfloo" target="_blank" rel="noopener noreferrer">NCKU Moodle Keeper</a>
       </h3>
       <p>
         <span class="zh">給成大學生的開源瀏覽器擴充功能。用心跳續期解決 Moodle 自動登出，並內建在本機用樣板比對辨識驗證碼，支援 Moodle、選課系統等校內系統。</span>
