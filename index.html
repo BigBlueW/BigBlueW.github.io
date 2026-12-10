@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巫冠呈 Guan-Cheng Wu</title>
+<meta name="description" content="巫冠呈 (Guan-Cheng Wu) | 國立成功大學 航空太空工程學系 雙主修 資訊工程學系">
+<meta property="og:title" content="巫冠呈 Guan-Cheng Wu">
+<meta property="og:description" content="巫冠呈 | 國立成功大學 · 航空太空工程學系 雙主修 資訊工程學系">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script>
+(function(){var l=(navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en';
+  document.documentElement.setAttribute('data-lang',l);
+  document.documentElement.setAttribute('lang',l==='zh'?'zh-TW':'en');})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=LXGW+WenKai+TC:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 一頁筆記：米白紙、墨色字、紅筆標重點、藍筆寫旁註。所有內容直接可見，沒有滑過才出現的東西。 */
+:root{
+  --paper:#f5efe2; --card:#fbf7ee; --ink:#25221d; --ink-2:#5a5347; --ink-3:#8b8272; --rule:#d6cab3;
+  --red:#b23a2a; --blue:#24508c; --mark:#f3d97a;
+  --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC",Georgia,serif;
+  --kai:"LXGW WenKai TC","DFKai-SB","標楷體","Kaiti TC",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .4  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-lang="zh"] .en,[data-lang="en"] .zh{display:none}
+a{color:inherit;text-decoration:none;padding-bottom:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='6'%3E%3Cpath d='M0 3.2 C12 1.6 20 4.6 34 3 S58 1.8 70 3.4 82 3.8 90 3.2' fill='none' stroke='%23b23a2a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 100%}
+a:hover,a:focus-visible{color:var(--red)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+.page{position:relative;max-width:920px;margin:0 auto;padding:28px 28px 80px 84px}
+.page::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:2px;background:rgba(178,58,42,.32);filter:url(#skv)}   /* 筆記本的紅色邊線 */
+
+nav{display:flex;align-items:center;gap:22px;font-family:var(--mono);font-size:14px;letter-spacing:.08em;color:var(--ink-2);padding-bottom:18px;position:relative}
+nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--rule);filter:url(#sk)}
+nav a{background:none}
+
+header{display:flex;gap:40px;align-items:flex-end;padding:64px 0 44px}
+header .txt{flex:1;min-width:0}
+.dept{font-family:var(--mono);font-size:14px;letter-spacing:.06em;color:var(--red);font-weight:700}
+h1{font-size:clamp(52px,9vw,92px);font-weight:900;line-height:1.1;letter-spacing:.02em;margin:10px 0 18px}
+h1 .en{font-size:.62em;white-space:nowrap}
+@media (max-width:700px){h1 .en{font-size:.8em;white-space:normal}}
+h1{position:relative;z-index:0}
+h1 em{font-style:normal;position:relative;display:inline-block}
+h1 em::before{content:"";position:absolute;left:-.06em;right:-.08em;bottom:.1em;height:.34em;background:var(--mark);z-index:-1;transform:rotate(-1.2deg);border-radius:3px;filter:url(#sk)}
+.links{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 26px;font-family:var(--mono);font-size:15px}
+.photo{flex:0 0 240px;background:#fffdf7;border:1.5px solid var(--rule);padding:12px 12px 40px;transform:rotate(2deg);box-shadow:4px 6px 0 rgba(37,34,29,.1);position:relative}
+.photo::before{content:"";position:absolute;top:-14px;left:50%;width:96px;height:28px;margin-left:-48px;background:rgba(243,217,122,.8);transform:rotate(-3deg)}   /* 紙膠帶 */
+.photo picture{display:block;background:#1b1917}
+.photo img{display:block;width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;object-position:50% 25%}
+
+section{padding-top:52px}
+h2{display:flex;align-items:baseline;gap:14px;font-size:34px;font-weight:900;padding-bottom:8px;position:relative}
+h2::after{content:"";position:absolute;left:-6px;right:-4px;bottom:0;height:3px;border-radius:2px;background:var(--ink);filter:url(#sk);transform:rotate(-.25deg)}
+h2 i{font-style:normal;font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:var(--red)}
+
+.row{display:grid;grid-template-columns:92px 1fr;gap:6px 22px;padding:26px 0;position:relative}
+.row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:repeating-linear-gradient(90deg,var(--rule) 0 9px,transparent 9px 16px);filter:url(#sk)}
+.row:last-child::after{display:none}
+.when{font-family:var(--mono);font-size:14px;letter-spacing:.06em;color:var(--ink-3);padding-top:7px}
+h3{font-size:24px;font-weight:900;line-height:1.4}
+.res{display:inline-block;font-family:var(--kai);font-size:19px;color:var(--red);margin-left:10px;white-space:nowrap;padding:5px 26px 6px;transform:rotate(-1.5deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M22 12 C70 2 150 3 184 16 C204 26 196 48 160 54 C110 61 44 59 16 46 C-4 34 6 16 40 9' fill='none' stroke='%23b23a2a' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.row p{color:var(--ink-2);margin-top:6px}
+.tags{font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--ink-3);margin-top:10px}
+.more{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 24px;font-family:var(--mono);font-size:14px}
+.note{font-family:var(--kai);font-size:17px;color:var(--blue);margin-top:8px}   /* 藍筆旁註 */
+.note a{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='6'%3E%3Cpath d='M0 3.2 C12 1.6 20 4.6 34 3 S58 1.8 70 3.4 82 3.8 90 3.2' fill='none' stroke='%2324508c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.soon{display:inline-block;transform:rotate(-2deg);font-family:var(--kai);font-size:15px;font-weight:400;letter-spacing:.04em;color:var(--ink-2);padding:2px 12px 3px;margin-left:10px;vertical-align:middle;white-space:nowrap;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M8 7 C60 3 140 5 193 6 C197 20 195 40 194 54 C140 57 60 56 7 53 C4 40 5 22 9 5' fill='none' stroke='%238b8272' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+
+.contact{padding:24px 0 0;font-family:var(--mono);font-size:16px;line-height:2.1}
+.contact span{display:inline-block;width:9.5em;color:var(--ink-3);font-size:13px;letter-spacing:.1em}
+footer{margin-top:72px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--ink-3)}
+
+@media (max-width:700px){
+  body{font-size:17px}
+  .page{padding:20px 18px 60px 18px}
+  .page::before{display:none}
+  nav{gap:14px;font-size:13px;flex-wrap:wrap}
+  header{flex-direction:column-reverse;align-items:flex-start;gap:28px;padding:36px 0 28px}
+  .photo{flex:none;width:190px;padding:10px 10px 30px}
+  .row{grid-template-columns:1fr;gap:2px}
+  .when{padding-top:0}
+  .res{display:inline-block;margin:6px 0 2px}
+  h2{font-size:28px}
+}
+</style>
+</head>
+<body>
+<!-- 手繪感：線條經過這個濾鏡會輕微抖動 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="sk" x="-2%" y="-400%" width="104%" height="900%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5"/></filter>
+  <filter id="skv" x="-900%" y="-1%" width="1900%" height="102%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="9" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="6"/></filter>
+</defs></svg>
+<div class="page">
+
+<nav aria-label="Sections">
+  <a href="#experience"><span class="zh">經歷</span><span class="en">Experience</span></a>
+  <a href="#projects"><span class="zh">專案</span><span class="en">Projects</span></a>
+  <a href="#talks"><span class="zh">簡報</span><span class="en">Talks</span></a>
+  <a href="#contact"><span class="zh">聯絡</span><span class="en">Contact</span></a>
+</nav>
+
+<header id="top">
+  <div class="txt">
+    <div class="dept">
+      <span class="zh">成功大學 · 航空太空工程學系 雙主修 資訊工程學系</span>
+      <span class="en">NCKU · Aerospace Engineering &amp; Computer Science</span>
+    </div>
+    <h1><span class="zh">巫<em>冠呈</em></span><span class="en">Guan-Cheng <em>Wu</em></span></h1>
+    <div class="links">
+      <a href="https://github.com/BigBlueW" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a href="https://huggingface.co/0326BlueW" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a>
+      <a href="#contact">Email ↓</a>
+    </div>
+  </div>
+  <div class="photo">
+    <picture>
+      <source type="image/webp" srcset="assets/b56af1.webp">
+      <img src="assets/b56af1.png" width="900" height="1205" alt="巫冠呈 Guan-Cheng Wu">
+    </picture>
+  </div>
+</header>
+
+<section id="experience">
+  <h2><i>01</i><span class="zh">經歷</span><span class="en">Experience</span></h2>
+
+  <div class="row">
+    <div class="when">2026.11</div>
+    <div>
+      <h3>
+        <span class="zh">神盾盃 · AI 飛行員擂台賽</span>
+        <span class="en">AEGIS · AI Pilot Tournament</span>
+        <span class="res"><span class="zh">隊伍 TGI · 49 隊，打進八強</span><span class="en">Team TGI · quarterfinalist of 49 teams</span></span>
+      </h3>
+      <p>
+        <span class="zh">神盾盃由國家中山科學研究院航空研究所主辦；目標是 F-16 一對一的 dogfight。實際應用強化學習參與競賽。</span>
+        <span class="en">Hosted by the Aeronautical Systems Research Division of NCSIST: one-on-one F-16 dogfights. Competed with an agent trained by reinforcement learning.</span>
+      </p>
+      <div class="tags">Reinforcement Learning · PPO · Self-play League · JSBSim</div>
+      <div class="more">
+        <a href="https://defense-ai.tw/" target="_blank" rel="noopener noreferrer"><span class="zh">競賽官網 ↗</span><span class="en">Competition site ↗</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="when">2026</div>
+    <div>
+      <h3>
+        <span class="zh">ActInSpace 國際太空黑客松</span>
+        <span class="en">ActInSpace International Space Hackathon</span>
+      </h3>
+      <p>
+        <span class="zh">由法國太空總署（CNES）與歐洲太空總署（ESA）主辦，用太空數據解決地球與太空應用的題目。</span>
+        <span class="en">Organized by CNES and ESA: using space data to solve challenges on Earth and in space.</span>
+      </p>
+      <div class="tags">Aerospace Innovation · System Design</div>
+      <div class="more">
+        <a href="https://actinspace.org/" target="_blank" rel="noopener noreferrer">actinspace.org ↗</a>
+        <a href="https://actinspace.tw/" target="_blank" rel="noopener noreferrer">actinspace.tw ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <h2><i>02</i><span class="zh">專案</span><span class="en">Projects</span></h2>
+
+  <div class="row">
+    <div class="when">01</div>
+    <div>
+      <h3>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pulls?q=is%3Apr+author%3ABigBlueW" target="_blank" rel="noopener noreferrer"><span class="zh">JSBSim 漏洞回報</span><span class="en">JSBSim Bug Reports</span></a>
+      </h3>
+      <p>
+        <span class="zh">訓練空戰 AI 時，在 JSBSim 官方 F-16 模型裡找到幾個錯誤，整理後送回上游：襟副翼混合把左右訊號相加，副翼被當成襟翼去算阻力和升力；模型也少了側滑造成的阻力等等。</span>
+        <span class="en">While training air-combat agents, found several errors in JSBSim's stock F-16 model and sent fixes upstream: the flaperon mixing adds the left and right signals, so aileron deflection is counted as flap drag and lift; the model was also missing drag from sideslip, among others.</span>
+      </p>
+      <div class="note"><span class="zh">★ JSBSim：GitHub 上 2.4k 星的開源飛行動力學模型</span><span class="en">★ JSBSim: an open-source flight dynamics model, 2.4k stars on GitHub</span></div>
+      <div class="tags">JSBSim · F-16 · Flight Dynamics · Open Source Contribution</div>
+      <div class="more">
+        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1540" target="_blank" rel="noopener noreferrer"><span class="zh">#1540 襟副翼混合</span><span class="en">#1540 Flaperon mix</span> ↗</a>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1557" target="_blank" rel="noopener noreferrer"><span class="zh">#1557 側滑阻力</span><span class="en">#1557 Sideslip drag</span> ↗</a>
+        <a href="https://github.com/JSBSim-Team/jsbsim/pull/1562" target="_blank" rel="noopener noreferrer"><span class="zh">#1562 側滑係數補充</span><span class="en">#1562 Sideslip follow-up</span> ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="when">02</div>
+    <div>
+      <h3>
+        <a href="https://github.com/BigBlueW/gpufdm" target="_blank" rel="noopener noreferrer"><span class="zh">gpufdm — GPU 版 JSBSim F-16</span><span class="en">gpufdm — JSBSim's F-16 on the GPU</span></a>
+      </h3>
+      <p>
+        <span class="zh">把 JSBSim 的 F-16 飛行動力學移植成批次的 PyTorch，利用 GPU 同時模擬上千架飛機，提升強化學習的效率。</span>
+        <span class="en">A port of JSBSim's F-16 flight dynamics to batched PyTorch, simulating thousands of aircraft at once on the GPU to make reinforcement learning faster.</span>
+      </p>
+      <div class="tags">PyTorch · CUDA Graphs · JSBSim · Flight Dynamics · Open Source</div>
+      <div class="more">
+        <a href="https://github.com/BigBlueW/gpufdm" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="when">03</div>
+    <div>
+      <h3>
+        <a href="https://chromewebstore.google.com/detail/ncku-moodle-keeper/npnhndaifpmkbolbkplmclenjejjfloo" target="_blank" rel="noopener noreferrer">NCKU Moodle Keeper</a>
+      </h3>
+      <p>
+        <span class="zh">給成大學生的開源瀏覽器擴充功能。解決 Moodle 自動登出，並內建在本地用 Template Matching 辨識 Captcha。</span>
+        <span class="en">An open-source browser extension for NCKU students. Stops Moodle from logging you out, and solves captchas locally with template matching.</span>
+      </p>
+      <div class="note"><span class="zh">★ Chrome Web Store 近 200 位使用者</span><span class="en">★ Nearly 200 users on the Chrome Web Store</span></div>
+      <div class="tags">JavaScript · Chrome Extension · Captcha OCR · Open Source</div>
+      <div class="more">
+        <a href="https://github.com/bigbluew/ncku-moodle-keeper" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://chromewebstore.google.com/detail/ncku-moodle-keeper/npnhndaifpmkbolbkplmclenjejjfloo" target="_blank" rel="noopener noreferrer">Chrome Web Store ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="when">04</div>
+    <div>
+      <h3>
+        <a href="https://bigbluew.github.io/yet-another-toolbox/" target="_blank" rel="noopener noreferrer">Yet Another Toolbox</a>
+      </h3>
+      <p>
+        <span class="zh">在瀏覽器裡用的本地工具箱。PDF 合併、拆分、裁切等、簡易影片剪輯、ASR、圖片編輯與格式轉換等常用工具。</span>
+        <span class="en">A local toolbox in the browser: everyday tools like PDF merge, split and crop, simple video editing, ASR, image editing and format conversion.</span>
+      </p>
+      <div class="tags">JavaScript · PDF.js · pdf-lib · FFmpeg · Python</div>
+      <div class="more">
+        <a href="https://bigbluew.github.io/yet-another-toolbox/" target="_blank" rel="noopener noreferrer"><span class="zh">打開工具箱</span><span class="en">Open the toolbox</span> ↗</a>
+        <a href="https://github.com/BigBlueW/yet-another-toolbox" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="when">05</div>
+    <div>
+      <h3>
+        <span class="zh">FSim — F-16 空戰模擬軟體</span>
+        <span class="en">FSim — F-16 Air Combat Simulator</span>
+        <span class="soon">coming soon</span>
+      </h3>
+      <p>
+        <span class="zh">用 UE5 畫畫面、JSBSim 算飛行動力學的 F-16 空戰模擬軟體，給空戰 AI 研究用。物理、裁判和對手模型跑在 Host 端，透過 UDP 跟座艙畫面分開；研究員可以自己駕駛，跟強化學習或規則型模型即時對打，找出模型的弱點。</span>
+        <span class="en">An F-16 air-combat simulator rendered in Unreal Engine 5 and driven by JSBSim, built for air-combat AI research. Physics, refereeing and opponent models run on the host and are decoupled from the cockpit visuals over UDP, so a researcher can fly against RL or rule-based models in real time and find their weaknesses.</span>
+      </p>
+      <div class="tags">Unreal Engine 5 · JSBSim · Cesium 3D Tiles · UDP · C++</div>
+      <div class="more">
+        <a href="https://youtu.be/utUSvxDDtBY" target="_blank" rel="noopener noreferrer">YouTube Demo ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 暫時隱藏
+  <div class="row">
+    <div class="when">00</div>
+    <div>
+      <h3>
+        <span class="zh">AMR 雙臂自主移動機器人</span>
+        <span class="en">AMR Mobile Manipulation Platform</span>
+      </h3>
+      <p>
+        <span class="zh">自主移動機器人（含機械手臂），整合 ROS 2 / Nav2 導航。並訓練 YOLO 負責垃圾分類，做到動態避障、辨識與自主夾取等。</span>
+        <span class="en">An autonomous mobile robot with robot arms, on ROS 2 / Nav2 navigation, plus a YOLO model trained to sort garbage: dynamic obstacle avoidance, recognition and autonomous grasping.</span>
+      </p>
+      <div class="note">
+        <span class="zh">分類模組：</span><span class="en">Classification module: </span><a href="https://github.com/BigBlueW/garbage-yolo" target="_blank" rel="noopener noreferrer">garbage-yolo</a>
+      </div>
+      <div class="tags">ROS 2 · Nav2 · YOLO · Robot Grasping</div>
+      <div class="more">
+        <a href="assets/garbage-yolo-demo.gif" target="_blank" rel="noopener noreferrer">Demo ↗</a>
+        <a href="https://huggingface.co/datasets/0326BlueW/robotic-garbage-obb" target="_blank" rel="noopener noreferrer">Hugging Face Dataset ↗</a>
+      </div>
+    </div>
+  </div>
+  -->
+</section>
+
+<section id="talks">
+  <h2><i>03</i><span class="zh">簡報</span><span class="en">Talks</span></h2>
+
+  <div class="row">
+    <div class="when">2026.11</div>
+    <div>
+      <h3>
+        <a href="slides/261117/"><span class="zh">強化學習</span><span class="en">Reinforcement Learning</span></a>
+      </h3>
+      <div class="tags">Reinforcement Learning · PPO</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="when">2026.09</div>
+    <div>
+      <h3>
+        <a href="slides/260915/"><span class="zh">潛在動作模型（LAM）與 AI dogfight</span><span class="en">Latent Action Models (LAM) &amp; AI Dogfight</span></a>
+      </h3>
+      <div class="tags">LAM · Air Combat RL</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2><i>04</i><span class="zh">聯絡</span><span class="en">Contact</span></h2>
+  <div class="contact">
+    <div><span>PERSONAL</span><a href="mailto:badonkadooonkmc@gmail.com">badonkadooonkmc@gmail.com</a></div>
+    <div><span>ACADEMIC</span><a href="mailto:F44136211@gs.ncku.edu.tw">F44136211@gs.ncku.edu.tw</a></div>
+    <div><span>GITHUB</span><a href="https://github.com/BigBlueW" target="_blank" rel="noopener noreferrer">github.com/BigBlueW</a></div>
+    <div><span>HUGGING FACE</span><a href="https://huggingface.co/0326BlueW" target="_blank" rel="noopener noreferrer">huggingface.co/0326BlueW</a></div>
+  </div>
+</section>
+
+<footer>© 2026 Guan-Cheng Wu</footer>
+</div>
+
+</body>
+</html>
