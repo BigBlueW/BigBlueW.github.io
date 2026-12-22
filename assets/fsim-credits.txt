@@ -1,0 +1,35 @@
+FSim screenshots: map data credits
+
+# WORLD DATA
+
+© OpenStreetMap contributors
+Map data available under the Open Database License (ODbL).
+https://www.openstreetmap.org/copyright
+
+© Overture Maps Foundation
+Buildings, water, land use and transportation themes.
+https://overturemaps.org
+
+內政部 [2024] [20公尺網格數值地形模型資料]
+此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，
+使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：https://data.gov.tw/license
+
+內政部 [2025] [鄉鎮市區界線(TWD97經緯度) TOWN_MOI_1140318]
+此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，
+使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：https://data.gov.tw/license
+
+農業部林業及自然保育署 [2015] [第四次森林資源調查林型分布圖]
+此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，
+使用者於遵守本條款各項規定之前提下，得利用之。
+政府資料開放授權條款：https://data.gov.tw/license
+
+© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
+under COPERNICUS by the European Union and ESA; all rights reserved.
+Copernicus DEM (GLO-30), used for the terrain of Kinmen and Matsu.
+
+OurAirports
+Airport and runway data, released into the public domain.
+https://ourairports.com
+

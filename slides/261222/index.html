@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>回收分類機器人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --soft:#f3f6f4; --ink:#1d2421; --ink-2:#4b5652; --ink-3:#8a948f; --rule:#dfe5e2;
+  --main:#1f7a55; --main-2:#e3f2ea; --accent:#e0812b; --accent-2:#fdf0e3;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#20262a;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--bg);overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.45)}
+.slide{position:absolute;inset:0;padding:64px 90px 70px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .3s ease}
+.slide::after{content:attr(data-n);position:absolute;right:44px;bottom:28px;font-family:var(--mono);font-size:20px;color:var(--ink-3)}
+.slide:not(.cover)::before{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,var(--main) 0 70%,var(--accent) 70%)}
+h2{font-size:56px;font-weight:900;letter-spacing:.01em;padding-left:26px;border-left:12px solid var(--main);line-height:1.15}
+h2 small{display:block;font-size:26px;font-weight:500;color:var(--ink-3);margin-top:8px;letter-spacing:.04em}
+.body{flex:1;display:flex;align-items:center;gap:56px;margin-top:34px;min-height:0}
+.body.col{flex-direction:column;align-items:stretch;justify-content:center}
+p,li{font-size:34px;line-height:1.55}
+ul{list-style:none} ul li{position:relative;padding-left:38px;margin:14px 0}
+ul li::before{content:"";position:absolute;left:4px;top:.55em;width:16px;height:16px;border-radius:4px;background:var(--main)}
+b,strong{font-weight:900}
+.hl{color:var(--main);font-weight:900}
+.or{color:var(--accent);font-weight:900}
+.dim{color:var(--ink-3)}
+.small{font-size:26px;color:var(--ink-3);line-height:1.5}
+.pic{border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:block;object-fit:cover}
+.cap{font-size:24px;color:var(--ink-3);text-align:center;margin-top:12px}
+.big{font-size:84px;font-weight:900;color:var(--main);line-height:1}
+.big span{font-size:34px;color:var(--ink-2);font-weight:700;margin-left:10px}
+.stat{background:var(--main-2);border-radius:16px;padding:24px 30px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.stat p{font-size:28px;color:var(--ink-2);margin-top:6px}
+.tag{display:inline-block;font-size:22px;font-weight:700;padding:4px 14px;border-radius:999px;background:var(--accent);color:#fff;vertical-align:middle}
+
+/* cover */
+.cover{padding:0}
+.cover .photo{position:absolute;right:0;top:0;bottom:0;width:58%;background:url(assets/robot_lab.jpg) center 40%/cover}
+.cover .photo::before{content:"";position:absolute;top:0;bottom:0;right:0;left:-4px;background:linear-gradient(90deg,#fff 0,#fff 12px,rgba(255,255,255,.85) 18%,rgba(255,255,255,0) 55%)}
+.cover .txt{position:absolute;left:110px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:820px}
+.cover h1{font-size:104px;font-weight:900;line-height:1.1;letter-spacing:.02em}
+.cover h1 span{color:var(--main)}
+.cover .sub{font-size:36px;color:var(--ink-2);margin-top:26px}
+.cover .who{font-size:32px;font-weight:700;margin-top:70px;padding-top:24px;border-top:4px solid var(--main);width:360px}
+
+/* hardware */
+.hw{display:flex;flex-direction:column;gap:22px;flex:1}
+.hw div{display:flex;align-items:center;gap:22px;background:var(--soft);border-radius:16px;padding:20px 26px}
+.hw i{font-style:normal;font-family:var(--mono);font-weight:700;font-size:30px;color:#fff;background:var(--main);width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.hw p{font-size:31px;line-height:1.4}
+.hw p span{display:block;font-size:24px;color:var(--ink-3)}
+
+/* video */
+.video{position:relative;width:1100px;height:619px;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.video iframe,.video a{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video a{display:flex;align-items:center;justify-content:center;background:#0b0f0d center/cover;color:#fff;text-decoration:none;font-size:30px}
+
+/* flow */
+.flow{display:flex;align-items:stretch;gap:0;justify-content:center;width:100%}
+.step{flex:1;min-width:0;background:var(--soft);border-radius:18px;padding:30px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.step h3{font-size:38px;font-weight:900}
+.step .tool{font-family:var(--mono);font-size:22px;color:var(--ink-2);line-height:1.45}
+.step .mine{font-size:26px;line-height:1.45;color:var(--ink-2)}
+.step .fx{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.step .mine b{color:var(--accent)}
+.big4 .step{padding:56px 24px;gap:20px;min-height:400px;justify-content:center}
+.big4 .step h3{font-size:46px}
+.big4 .step .tool{font-size:24px}
+.big4 .step .mine{font-size:29px;margin-top:8px}
+.five .step{position:relative;padding:56px 14px;justify-content:flex-start}
+.five .step h3{font-size:42px}
+.five .step .mine{font-size:27px;white-space:nowrap}
+.five .arrow{padding:0 9px;font-size:46px}
+.five .plan{background:none;border:3px dashed #b9c3be;padding:53px 11px}
+.five .soon{position:absolute;bottom:26px;font-size:22px;font-weight:700;color:var(--ink-3)}
+.arrow{display:flex;align-items:center;font-size:54px;color:var(--ink-3);padding:0 14px}
+.legend{margin-top:30px;font-size:26px;color:var(--ink-2);text-align:center}
+.legend b{color:var(--accent)}
+
+.maps{display:flex;align-items:center;gap:20px}
+.maps img{height:470px;width:auto;border-radius:10px;border:2px solid var(--rule)}
+.maps .to{font-size:50px;color:var(--ink-3)}
+
+.svgbox{background:var(--soft);border-radius:18px;padding:18px}
+.steps3{display:flex;gap:18px;margin-top:22px}
+.steps3 div{flex:1;background:var(--main-2);border-radius:14px;padding:14px 18px;font-size:27px;line-height:1.4}
+.steps3 div b{display:block;font-family:var(--mono);color:var(--main);font-size:22px}
+.next{display:flex;gap:40px;width:100%}
+.next>div{flex:1;border-radius:18px;padding:30px 34px}
+.next .done{background:var(--main-2)}
+.next .todo{background:var(--accent-2)}
+.next h3{font-size:36px;font-weight:900;margin-bottom:10px}
+.next .todo li::before{background:var(--accent)}
+.next li{font-size:31px;margin:12px 0}
+.end{justify-content:center;align-items:center}
+.end h1{font-size:110px;font-weight:900;color:var(--main)}
+
+#g3d{position:relative;width:1420px;height:560px;flex:none;margin:0 auto;border-radius:16px;overflow:hidden;background:#f3f6f4}
+#g3d canvas{display:block}
+#cx3d{position:relative;width:1420px;height:510px;flex:none;margin:0 auto;border-radius:16px;overflow:hidden;background:#f3f6f4}
+#cx3d canvas{display:block}
+.cxbar{width:1420px;margin:16px auto 0;display:flex;justify-content:space-between;align-items:center}
+#cxphase{display:flex;align-items:center;gap:10px;font-size:24px}
+#cxphase b{padding:6px 18px;border-radius:999px;background:#eef1ef;color:var(--ink-3);font-weight:700}
+#cxphase b.on{background:var(--main);color:#fff}
+#cxphase b.done{background:var(--main-2);color:var(--main)}
+#cxphase .sep{color:var(--ink-3)}
+#cxcount{font-size:24px;color:var(--ink-2)}
+#cxcount i{display:inline-block;width:14px;height:14px;border-radius:4px;margin:0 6px 0 4px;vertical-align:-1px}
+#cxcount b{color:var(--ink);font-weight:900}
+#cxctrl{width:1420px;margin:12px auto 0;padding:8px 12px;border-radius:12px;background:#f3f6f4;box-sizing:border-box;opacity:.55;transition:opacity .2s}
+#cxctrl:hover{opacity:1}
+.cxrow{display:flex;align-items:center;gap:10px}
+.cxbtn{border:1px solid #d2dad6;background:#fff;color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;padding:5px 14px;border-radius:8px;cursor:pointer}
+.cxbtn:hover{background:var(--main-2);border-color:var(--main)}
+.cxbtn.primary{background:var(--main);border-color:var(--main);color:#fff;min-width:68px}
+.cxscrub{flex:1;accent-color:var(--main);cursor:pointer}
+.cxtime{font-size:15px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:96px;text-align:right}
+#g3d-inset{position:absolute;right:18px;top:18px;width:384px;height:216px;border:3px solid #fff;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none}
+#g3d-inset::after{content:""}
+.g3dots{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.g3dots i{width:14px;height:14px;border-radius:50%;background:var(--rule)}
+.g3dots i.on{background:var(--main)}
+.insetlab{position:absolute;right:30px;top:242px;font-size:22px;color:var(--ink-2);font-weight:700}
+.m{font-family:"Latin Modern Roman","STIX Two Math","Cambria Math","Times New Roman",serif;font-size:36px;line-height:1.35;color:var(--ink);white-space:nowrap}
+.m i{font-style:italic}
+.m sub,.m sup{font-size:.62em}
+.eqs{display:flex;flex-direction:column;gap:22px}
+.eq{background:var(--soft);border-radius:14px;padding:18px 26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;min-width:0;gap:8px}
+.eq .lab{font-family:var(--sans);font-size:24px;font-weight:700;color:var(--main);margin-bottom:4px}
+.m.sm{font-size:30px;margin-top:10px}
+.eq>.m{flex:1;display:flex;align-items:center;justify-content:center}
+.eq>.lab{align-self:center}
+.f11 .m.sm{font-size:36px}
+.f5 .m.sm{font-size:34px}
+.f5 .step:last-child .m.sm{font-size:30px}
+.m .katex{font-size:1em}
+.m .katex-display{margin:0}
+.m .katex-display>.katex{text-align:center}
+.small .katex,.note .katex{font-size:1.05em}
+.ab{border-collapse:collapse;font-size:30px;margin:0 auto}
+.ab th{font-size:24px;color:var(--ink-3);font-weight:700;text-align:center;padding:0 18px 6px}
+.ab td{padding:8px 18px;color:var(--ink-2);font-weight:700}
+.ab td.n0,.ab td.n1{font-size:56px;font-weight:900;text-align:center;line-height:1.1}
+.ab td.n0{color:var(--ink-3)} .ab td.n1{color:var(--main)} .ab td.ar{font-size:40px;color:var(--ink-3)}
+.eq .note{font-family:var(--sans);font-size:22px;color:var(--ink-3);margin-top:4px;white-space:normal}
+
+/* presenter tools (bottom-left of the window) */
+#zoomwrap{position:absolute;inset:0;transform-origin:0 0;transition:transform .35s ease}
+#ink{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none;z-index:20}
+#stage.pen #ink{pointer-events:auto;cursor:crosshair}
+#zsel{position:absolute;inset:0;z-index:21;display:none;cursor:zoom-in}
+#stage.zoom #zsel{display:block}
+#zsel i{position:absolute;border:3px solid var(--accent);background:rgba(224,129,43,.12);display:none}
+#stage.zoomed{cursor:zoom-out}
+#stage.laser,#stage.laser *{cursor:none!important}
+#laser{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 12px 4px rgba(255,45,45,.6);pointer-events:none;z-index:60;display:none}
+#tools{position:fixed;left:14px;bottom:14px;z-index:50;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:rgba(32,38,42,.55);opacity:.35;transition:opacity .2s}
+#tools:hover,#tools.on{opacity:1}
+#tools button{width:40px;height:40px;border:0;border-radius:9px;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}
+#tools button:hover{background:rgba(255,255,255,.15)}
+#tools button.on{background:var(--main)}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools .sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-n="1">
+  <div class="photo"></div>
+  <div class="txt">
+    <h1>回收<span>分類</span><br>機器人</h1>
+    <div class="sub">自走車 ＋ 機械手臂</div>
+    <div class="who">巫冠呈</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="2">
+  <h2>專題目標<small>資訊系專題 · 四人小組</small></h2>
+  <div class="body">
+    <div style="flex:1.15">
+      <p style="font-size:44px;font-weight:900;line-height:1.5">把移動機械手臂帶到<br><span class="hl">實際的應用場景</span></p>
+      <p style="font-size:32px;color:var(--ink-2);margin:10px 0 30px">自動完成人懶得做的事　·　場景：回收物的分類</p>
+      <div class="hw">
+        <div><i>1</i><p>自走車<span>2D LiDAR 雷達，負責移動和定位</span></p></div>
+        <div><i>2</i><p>TM12 機械手臂 ＋ 夾爪<span>夾爪最多張開 85 mm</span></p></div>
+        <div><i>3</i><p>RGB-D 相機<span>彩色影像 ＋ 每個像素的距離</span></p></div>
+      </div>
+    </div>
+    <img class="pic" src="assets/robot_lab.jpg" style="height:640px;width:480px;object-position:center 30%">
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="3">
+  <h2>目標情境<small>模擬動畫</small></h2>
+  <div class="body col" style="margin-top:22px;gap:0">
+    <div id="cx3d"></div>
+    <div class="cxbar"><div id="cxphase"></div><div id="cxcount"></div></div>
+    <div id="cxctrl"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="4">
+  <h2>Demo<small>從一箱一件一件夾到另一箱</small></h2>
+  <div class="body col">
+    <div class="video" id="yt" data-id="1hYD7eRAZnE"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="5">
+  <h2>系統流程</h2>
+  <div class="body col">
+    <div class="flow big4 five">
+      <div class="step plan"><h3>語音指令</h3><div class="tool">ASR · Llama<br>TTS</div><div class="mine">聽懂要去哪一區</div><span class="soon">規劃中</span></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>導航</h3><div class="tool">RTAB-Map<br>AMCL · Nav2</div><div class="mine">開到指定的桌子</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>辨識</h3><div class="tool">RGB-D 相機<br>YOLO11</div><div class="mine">找出回收物和類別</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>夾取</h3><div class="tool">點雲<br>手臂控制</div><div class="mine">算出夾取點再夾</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>放置</h3><div class="tool">ArUco<br>標記</div><div class="mine">依類別分開放</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="6">
+  <h2>導航功能</h2>
+  <div class="body col">
+    <div class="flow f5">
+      <div class="step"><h3>建圖</h3><div class="tool">RTAB-Map · 2D LiDAR</div><div class="mine"><b>離線建一次</b></div><div class="fx"><div class="m sm"><span class="tex">m</span></div></div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>定位</h3><div class="tool">AMCL</div><div class="mine"><b>即時估計</b></div><div class="fx"><div class="m sm"><span class="tex">p(x_t \mid z_{1:t},\, u_{1:t},\, m)</span></div></div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>路徑規劃</h3><div class="tool">Nav2</div><div class="mine"><b>每個目標點</b></div><div class="fx"><div class="m sm"><span class="tex">u^*_{t:t+H} = \operatorname*{arg\,min}_{u} \sum_{\tau=t}^{t+H} c(x_\tau, u_\tau)</span></div></div></div>
+    </div>
+    <div class="eq" style="margin-top:36px;flex-direction:row;justify-content:space-evenly">
+      <div><div class="lab">SLAM</div><div class="m"><span class="tex">p(x_{1:t},\, m \mid z_{1:t},\, u_{1:t})</span></div></div>
+      <div class="m" style="color:var(--ink-3);flex:none">→</div>
+      <div><div class="lab">本專題：地圖固定</div><div class="m"><span class="tex">p(x_t \mid z_{1:t},\, u_{1:t},\, m)</span></div></div>
+    </div>
+    <p class="small" style="margin-top:18px;text-align:center"><span class="tex">x</span>：位姿 <span class="tex">(x, y, \theta)</span>　<span class="tex">z</span>：雷達量測　<span class="tex">u</span>：控制／里程　<span class="tex">m</span>：地圖　<span class="tex">c</span>：每一步的成本</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="7">
+  <h2>導航：建圖<small>RTAB-Map · 2D LiDAR</small></h2>
+  <div class="body" style="gap:44px">
+    <div class="maps">
+      <div><img src="assets/map_raw.jpg"><div class="cap">原始地圖</div></div>
+      <div class="to">→</div>
+      <div><img src="assets/map_edit.jpg"><div class="cap">編修後</div></div>
+    </div>
+    <div class="eqs" style="flex:1">
+      <div class="eq"><div class="lab">掃描匹配（ICP）</div>
+        <div class="m"><span class="tex">(R, t) = \operatorname*{arg\,min}_{R,\,t} \sum_i \lVert R\,p_i + t - q_i \rVert^2</span></div></div>
+      <div class="eq"><div class="lab">迴環閉合：位姿圖最佳化</div>
+        <div class="m"><span class="tex">x^* = \operatorname*{arg\,min}_{x} \sum_{(i,j)} e_{ij}^{\top}\, \Omega_{ij}\, e_{ij}</span></div><div class="note"><span class="tex">e_{ij}</span>＝目前位姿算出的相對位置 − 雷達量到的</div></div>
+      <div class="eq"><div class="lab">地圖編修</div><div class="note" style="font-size:26px;color:var(--ink-2)">移除人、反光等非固定物</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-n="8">
+  <h2>導航：定位<small>AMCL 粒子濾波</small></h2>
+  <div class="body col">
+    <svg viewBox="0 0 1420 318" width="1420" height="318" style="width:1420px;height:318px;flex:none;margin:0 auto" font-family="Noto Sans TC" font-size="26" font-weight="700" id="amcl"><g transform="translate(0,0) scale(.7391)"><clipPath id="ac0"><rect width="460" height="340" rx="14"/></clipPath><g clip-path="url(#ac0)"><rect width="460" height="340" fill="#f3f6f4"/><g transform="translate(34.5,25.5) scale(.85)"><line x1="20" y1="20" x2="440" y2="20" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="440" y1="20" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="320" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="20" x2="20" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="160" y1="20" x2="160" y2="130" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="280" y1="210" x2="440" y2="210" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="80" y1="220" x2="140" y2="220" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><g transform="translate(127,62) rotate(143)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(95,52) rotate(144)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(394,252) rotate(275)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(121,180) rotate(100)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(102,63) rotate(77)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(398,259) rotate(290)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(348,87) rotate(111)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(280,233) rotate(308)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(379,58) rotate(218)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(297,172) rotate(64)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(220,58) rotate(336)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(373,183) rotate(108)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(390,190) rotate(317)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(366,172) rotate(149)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(269,151) rotate(58)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(154,255) rotate(16)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(52,204) rotate(101)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(244,162) rotate(123)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(425,87) rotate(149)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(113,206) rotate(99)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(173,237) rotate(115)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(253,280) rotate(36)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(58,96) rotate(275)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(275,99) rotate(119)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(104,159) rotate(15)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(307,278) rotate(344)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(322,295) rotate(7)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(147,297) rotate(279)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(195,291) rotate(223)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(355,114) rotate(69)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(208,71) rotate(137)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(411,124) rotate(3)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(52,80) rotate(282)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(176,113) rotate(35)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(419,149) rotate(75)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(57,49) rotate(61)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(299,75) rotate(15)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(226,102) rotate(359)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(82,178) rotate(278)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(194,303) rotate(172)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(129,146) rotate(13)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(199,102) rotate(320)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(360,170) rotate(11)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(134,100) rotate(75)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(125,271) rotate(51)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(54,286) rotate(203)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(422,144) rotate(324)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(290,249) rotate(268)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(228,59) rotate(76)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(377,279) rotate(333)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(166,213) rotate(288)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(286,256) rotate(190)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(139,285) rotate(344)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(63,298) rotate(346)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(296,46) rotate(323)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(84,297) rotate(240)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(58,79) rotate(229)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(257,237) rotate(334)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(120,35) rotate(332)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(39,272) rotate(42)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(351,247) rotate(316)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(250,273) rotate(73)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(297,124) rotate(321)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(337,162) rotate(189)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(44,43) rotate(214)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(226,269) rotate(219)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(88,133) rotate(276)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(239,37) rotate(301)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(358,57) rotate(196)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(183,248) rotate(112)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(126,166) rotate(348)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(71,65) rotate(223)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(381,173) rotate(156)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(370,245) rotate(24)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(379,87) rotate(109)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(362,149) rotate(287)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(100,272) rotate(63)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(93,168) rotate(122)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(246,280) rotate(256)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(36,119) rotate(196)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g></g></g></g><text x="170" y="296" text-anchor="middle" fill="#1d2421">撒粒子</text><g transform="translate(360,0) scale(.7391)"><clipPath id="ac1"><rect width="460" height="340" rx="14"/></clipPath><g clip-path="url(#ac1)"><rect width="460" height="340" fill="#f3f6f4"/><g transform="translate(34.5,25.5) scale(.85)"><line x1="20" y1="20" x2="440" y2="20" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="440" y1="20" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="320" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="20" x2="20" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="160" y1="20" x2="160" y2="130" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="280" y1="210" x2="440" y2="210" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="80" y1="220" x2="140" y2="220" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="178" y1="236" x2="394" y2="310" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="268" y2="309" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="217" y2="301" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="190" y2="297" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="169" y2="293" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="148" y2="290" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="121" y2="286" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="70" y2="278" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="-20" y2="239" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="-9" y2="172" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="3" y2="94" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="22" y2="-24" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="147" y2="78" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="216" y2="-3" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="303" y2="11" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="416" y2="29" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="275" y2="199" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="178" y1="236" x2="406" y2="232" stroke="#e0812b" stroke-width="2" opacity=".4"/><line x1="394" y1="310" x2="394" y2="320" stroke="#d64545" stroke-width="5"/><line x1="268" y1="309" x2="268" y2="320" stroke="#d64545" stroke-width="5"/><line x1="217" y1="301" x2="217" y2="320" stroke="#d64545" stroke-width="5"/><line x1="190" y1="297" x2="190" y2="320" stroke="#d64545" stroke-width="5"/><line x1="169" y1="293" x2="169" y2="320" stroke="#d64545" stroke-width="5"/><line x1="148" y1="290" x2="148" y2="320" stroke="#d64545" stroke-width="5"/><line x1="121" y1="286" x2="121" y2="320" stroke="#d64545" stroke-width="5"/><line x1="70" y1="278" x2="70" y2="320" stroke="#d64545" stroke-width="5"/><line x1="-20" y1="239" x2="20" y2="239" stroke="#d64545" stroke-width="5"/><line x1="-9" y1="172" x2="20" y2="172" stroke="#d64545" stroke-width="5"/><line x1="3" y1="94" x2="20" y2="94" stroke="#d64545" stroke-width="5"/><line x1="22" y1="-24" x2="22" y2="20" stroke="#d64545" stroke-width="5"/><line x1="147" y1="78" x2="160" y2="78" stroke="#d64545" stroke-width="5"/><line x1="216" y1="-3" x2="216" y2="20" stroke="#d64545" stroke-width="5"/><line x1="303" y1="11" x2="303" y2="20" stroke="#d64545" stroke-width="5"/><line x1="416" y1="29" x2="416" y2="20" stroke="#d64545" stroke-width="5"/><line x1="275" y1="199" x2="280" y2="210" stroke="#d64545" stroke-width="5"/><line x1="406" y1="232" x2="406" y2="210" stroke="#d64545" stroke-width="5"/><circle cx="394" cy="310" r="7" fill="#d64545"/><circle cx="268" cy="309" r="7" fill="#d64545"/><circle cx="217" cy="301" r="7" fill="#d64545"/><circle cx="190" cy="297" r="7" fill="#d64545"/><circle cx="169" cy="293" r="7" fill="#d64545"/><circle cx="148" cy="290" r="7" fill="#d64545"/><circle cx="121" cy="286" r="7" fill="#d64545"/><circle cx="70" cy="278" r="7" fill="#d64545"/><circle cx="-20" cy="239" r="7" fill="#d64545"/><circle cx="-9" cy="172" r="7" fill="#d64545"/><circle cx="3" cy="94" r="7" fill="#d64545"/><circle cx="22" cy="-24" r="7" fill="#d64545"/><circle cx="147" cy="78" r="7" fill="#d64545"/><circle cx="216" cy="-3" r="7" fill="#d64545"/><circle cx="303" cy="11" r="7" fill="#d64545"/><circle cx="416" cy="29" r="7" fill="#d64545"/><circle cx="275" cy="199" r="7" fill="#d64545"/><circle cx="406" cy="232" r="7" fill="#d64545"/><g transform="translate(178,236) rotate(9)"><rect x="-19" y="-14" width="38" height="28" rx="6" fill="#e0812b"/><path d="M4 -8 L15 0 L4 8 z" fill="#fff"/></g></g></g></g><text x="530" y="296" text-anchor="middle" fill="#1d2421">位置錯：點離牆遠</text><g transform="translate(720,0) scale(.7391)"><clipPath id="ac2"><rect width="460" height="340" rx="14"/></clipPath><g clip-path="url(#ac2)"><rect width="460" height="340" fill="#f3f6f4"/><g transform="translate(34.5,25.5) scale(.85)"><line x1="20" y1="20" x2="440" y2="20" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="440" y1="20" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="320" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="20" x2="20" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="160" y1="20" x2="160" y2="130" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="280" y1="210" x2="440" y2="210" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="80" y1="220" x2="140" y2="220" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="215" y1="262" x2="440" y2="302" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="315" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="264" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="236" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="215" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="194" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="166" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="115" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="20" y2="296" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="20" y2="228" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="20" y2="149" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="20" y2="30" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="160" y2="111" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="215" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="303" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="418" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="305" y2="210" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="215" y1="262" x2="440" y2="222" stroke="#1f7a55" stroke-width="2" opacity=".4"/><circle cx="440" cy="302" r="7" fill="#1f7a55"/><circle cx="315" cy="320" r="7" fill="#1f7a55"/><circle cx="264" cy="320" r="7" fill="#1f7a55"/><circle cx="236" cy="320" r="7" fill="#1f7a55"/><circle cx="215" cy="320" r="7" fill="#1f7a55"/><circle cx="194" cy="320" r="7" fill="#1f7a55"/><circle cx="166" cy="320" r="7" fill="#1f7a55"/><circle cx="115" cy="320" r="7" fill="#1f7a55"/><circle cx="20" cy="296" r="7" fill="#1f7a55"/><circle cx="20" cy="228" r="7" fill="#1f7a55"/><circle cx="20" cy="149" r="7" fill="#1f7a55"/><circle cx="20" cy="30" r="7" fill="#1f7a55"/><circle cx="160" cy="111" r="7" fill="#1f7a55"/><circle cx="215" cy="20" r="7" fill="#1f7a55"/><circle cx="303" cy="20" r="7" fill="#1f7a55"/><circle cx="418" cy="20" r="7" fill="#1f7a55"/><circle cx="305" cy="210" r="7" fill="#1f7a55"/><circle cx="440" cy="222" r="7" fill="#1f7a55"/><g transform="translate(215,262) rotate(0)"><rect x="-19" y="-14" width="38" height="28" rx="6" fill="#e0812b"/><path d="M4 -8 L15 0 L4 8 z" fill="#fff"/></g></g></g></g><text x="890" y="296" text-anchor="middle" fill="#1d2421">位置對：點貼在牆上</text><g transform="translate(1080,0) scale(.7391)"><clipPath id="ac3"><rect width="460" height="340" rx="14"/></clipPath><g clip-path="url(#ac3)"><rect width="460" height="340" fill="#f3f6f4"/><g transform="translate(34.5,25.5) scale(.85)"><line x1="20" y1="20" x2="440" y2="20" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="440" y1="20" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="320" x2="440" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="20" y1="20" x2="20" y2="320" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="160" y1="20" x2="160" y2="130" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="280" y1="210" x2="440" y2="210" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="80" y1="220" x2="140" y2="220" stroke="#1d2421" stroke-width="7" stroke-linecap="round"/><line x1="238" y1="150" x2="440" y2="186" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="342" y2="210" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="288" y2="210" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="300" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="238" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="176" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="95" y2="320" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="117" y2="220" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="20" y2="188" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="20" y2="112" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="160" y2="105" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="160" y2="57" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="191" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="238" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="285" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="347" y2="20" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="440" y2="33" stroke="#1f7a55" stroke-width="2" opacity=".4"/><line x1="238" y1="150" x2="440" y2="114" stroke="#1f7a55" stroke-width="2" opacity=".4"/><circle cx="440" cy="186" r="7" fill="#1f7a55"/><circle cx="342" cy="210" r="7" fill="#1f7a55"/><circle cx="288" cy="210" r="7" fill="#1f7a55"/><circle cx="300" cy="320" r="7" fill="#1f7a55"/><circle cx="238" cy="320" r="7" fill="#1f7a55"/><circle cx="176" cy="320" r="7" fill="#1f7a55"/><circle cx="95" cy="320" r="7" fill="#1f7a55"/><circle cx="117" cy="220" r="7" fill="#1f7a55"/><circle cx="20" cy="188" r="7" fill="#1f7a55"/><circle cx="20" cy="112" r="7" fill="#1f7a55"/><circle cx="160" cy="105" r="7" fill="#1f7a55"/><circle cx="160" cy="57" r="7" fill="#1f7a55"/><circle cx="191" cy="20" r="7" fill="#1f7a55"/><circle cx="238" cy="20" r="7" fill="#1f7a55"/><circle cx="285" cy="20" r="7" fill="#1f7a55"/><circle cx="347" cy="20" r="7" fill="#1f7a55"/><circle cx="440" cy="33" r="7" fill="#1f7a55"/><circle cx="440" cy="114" r="7" fill="#1f7a55"/><path d="M215 262 L238 150" stroke="#1f7a55" stroke-width="5" stroke-dasharray="10 8"/><g opacity=".3"><g transform="translate(215,262) rotate(-78)"><rect x="-19" y="-14" width="38" height="28" rx="6" fill="#1f7a55"/><path d="M4 -8 L15 0 L4 8 z" fill="#fff"/></g></g><g transform="translate(238,150) rotate(-78)"><rect x="-19" y="-14" width="38" height="28" rx="6" fill="#1f7a55"/><path d="M4 -8 L15 0 L4 8 z" fill="#fff"/></g><g transform="translate(217,152) rotate(-86)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(239,151) rotate(-52)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(224,167) rotate(-60)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(236,142) rotate(-98)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(227,176) rotate(-111)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(244,141) rotate(-53)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(242,133) rotate(-88)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(241,152) rotate(-94)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(234,144) rotate(-73)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(242,153) rotate(-89)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(248,143) rotate(-92)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(232,146) rotate(-85)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(213,168) rotate(-71)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(255,145) rotate(-69)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(241,150) rotate(-55)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(230,157) rotate(-105)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(245,148) rotate(-95)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(230,123) rotate(-95)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(240,116) rotate(-65)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(251,140) rotate(-101)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(220,133) rotate(-91)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(266,135) rotate(-69)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(254,138) rotate(-84)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(247,142) rotate(-62)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(266,149) rotate(-92)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g><g transform="translate(246,154) rotate(-91)"><circle r="5.5" fill="#e0812b" opacity="0.75"/><line x1="0" y1="0" x2="13" y2="0" stroke="#e0812b" stroke-width="3" opacity="0.75"/></g></g></g></g><text x="1250" y="296" text-anchor="middle" fill="#1d2421">邊走邊重複，收斂</text></svg>
+    <div style="display:flex;gap:24px;margin-top:18px;align-items:stretch">
+      <div class="eq" style="flex:1"><div class="lab">① 預測（運動模型）</div><div class="m sm"><span class="tex">x_t^{[k]} \sim p\big(x_t \mid u_t,\, x_{t-1}^{[k]}\big)</span></div></div>
+      <div class="eq" style="flex:1.25"><div class="lab">② 更新權重（量測模型）</div><div class="m sm"><span class="tex">w^{[k]} \propto \exp\!\left(-\dfrac{\sum_j d_j^{2}}{2\sigma^{2}}\right)</span></div></div>
+      <div class="eq" style="flex:1"><div class="lab">③ 重新抽樣</div><div class="m sm"><span class="tex">P(k) = \dfrac{w^{[k]}}{\sum_i w^{[i]}}</span></div></div>
+      <div class="stat" style="width:300px"><div class="big">~3<span>cm</span></div><p>到點誤差</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-n="9">
+  <h2>導航：路徑規劃<small>Nav2</small></h2>
+  <div class="body" style="gap:40px">
+    <svg viewBox="0 0 760 550" width="760" height="550" font-family="Noto Sans TC" font-size="24" font-weight="700" id="nav3"><rect x="20" y="10" width="720" height="480" rx="14" fill="#f3f6f4"/><defs><clipPath id="room"><rect x="20" y="10" width="720" height="480"/></clipPath></defs><rect x="20" y="10" width="720" height="480" fill="none" stroke="#e0812b" stroke-opacity=".22" stroke-width="96.0" clip-path="url(#room)"/><rect x="252.0" y="122.0" width="236.0" height="246.0" rx="48.0" fill="#e0812b" fill-opacity=".22"/><rect x="20" y="10" width="720" height="480" fill="none" stroke="#1d2421" stroke-width="6"/><rect x="300" y="170" width="140" height="150" fill="#1d2421"/><text x="370.0" y="253.0" text-anchor="middle" fill="#fff" font-size="22">桌子</text><path d="M110 400 C 230 400, 300 410, 420 405 S 600 380, 620 250 S 630 110, 640 92" fill="none" stroke="#1f7a55" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="round"/><polyline points="110.0,400.0 116.2,400.4 122.5,401.1 128.6,402.3 134.7,403.8 140.6,405.7 146.5,407.9 152.2,410.5 157.7,413.4 163.0,416.7 168.2,420.3 173.1,424.2 177.7,428.4 182.1,432.8 186.2,437.5 190.0,442.5 193.5,447.7" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.6,400.1 125.1,400.4 132.7,400.8 140.3,401.3 147.8,402.0 155.3,402.8 162.9,403.7 170.4,404.7 177.8,405.9 185.3,407.2 192.7,408.7 200.1,410.2 207.5,411.9 214.9,413.8 222.2,415.7 229.5,417.8" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.7,399.9 125.3,399.8 133.0,399.5 140.6,399.2 148.2,398.9 155.9,398.4 163.5,397.9 171.1,397.3 178.8,396.6 186.4,395.9 194.0,395.0 201.6,394.1 209.2,393.2 216.8,392.1 224.3,391.0 231.9,389.8" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.4,400.0 126.8,399.9 135.2,399.8 143.7,399.6 152.1,399.5 160.5,399.2 168.9,399.0 177.3,398.7 185.7,398.4 194.1,398.0 202.5,397.6 210.9,397.2 219.3,396.7 227.7,396.2 236.1,395.7 244.5,395.1" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.3,399.9 122.7,399.6 129.0,399.2 135.3,398.6 141.6,398.0 147.9,397.2 154.1,396.2 160.4,395.1 166.6,393.9 172.8,392.6 178.9,391.1 185.1,389.5 191.2,387.8 197.2,385.9 203.2,383.9 209.2,381.8" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.9,398.5 123.4,395.5 129.0,391.2 133.6,385.8 136.9,379.5 138.8,372.7 139.2,365.6 138.1,358.6 135.5,352.0 131.5,346.2 126.3,341.3 120.3,337.6 113.5,335.3 106.5,334.6 99.4,335.3 92.7,337.6" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.4,400.8 126.6,402.3 134.7,404.7 142.6,407.7 150.1,411.5 157.2,416.0 163.9,421.1 170.1,426.8 175.7,433.0 180.7,439.8 185.1,447.0 188.8,454.5 191.7,462.4 193.9,470.5 195.4,478.8 196.0,487.2" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 115.9,399.9 121.9,399.8 127.8,399.5 133.8,399.2 139.7,398.8 145.6,398.3 151.5,397.7 157.4,397.0 163.3,396.3 169.2,395.4 175.1,394.5 180.9,393.6 186.8,392.5 192.6,391.3 198.4,390.1 204.2,388.8" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.7,399.6 125.3,398.8 132.9,397.5 140.4,395.8 147.8,393.8 155.1,391.3 162.2,388.5 169.2,385.2 176.0,381.6 182.6,377.7 188.9,373.4 195.0,368.7 200.9,363.7 206.5,358.4 211.7,352.8 216.7,347.0" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.1,400.5 126.1,401.4 134.0,402.9 141.9,404.8 149.6,407.1 157.1,409.9 164.5,413.2 171.7,416.8 178.6,420.9 185.3,425.4 191.8,430.3 197.9,435.6 203.7,441.2 209.1,447.2 214.2,453.4 218.9,460.0" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.8,399.2 125.4,397.6 132.9,395.3 140.1,392.1 146.9,388.3 153.3,383.8 159.2,378.7 164.5,373.0 169.2,366.7 173.3,360.1 176.7,353.0 179.3,345.6 181.1,338.1 182.2,330.3 182.5,322.5 182.0,314.7" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.5,399.7 125.0,399.0 132.5,398.0 139.9,396.7 147.2,395.1 154.5,393.2 161.7,390.9 168.8,388.3 175.7,385.5 182.6,382.3 189.2,378.8 195.8,375.1 202.1,371.0 208.3,366.7 214.3,362.1 220.0,357.3" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.4,399.2 122.7,397.5 128.7,395.0 134.3,391.8 139.5,387.9 144.1,383.4 148.1,378.2 151.4,372.7 153.9,366.7 155.7,360.4 156.6,354.0 156.7,347.5 156.0,341.1 154.4,334.8 152.0,328.8 148.9,323.1" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.1,399.8 124.2,399.5 131.3,398.9 138.3,398.2 145.4,397.3 152.4,396.2 159.4,394.9 166.3,393.5 173.3,391.9 180.1,390.1 186.9,388.1 193.7,385.9 200.4,383.6 207.1,381.1 213.7,378.5 220.2,375.6" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.0,399.4 125.9,398.2 133.6,396.4 141.3,394.0 148.7,391.1 155.9,387.6 162.8,383.5 169.3,379.0 175.5,374.0 181.4,368.5 186.7,362.6 191.7,356.3 196.1,349.6 200.0,342.7 203.4,335.4 206.2,328.0" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.7,400.6 127.3,401.9 135.8,403.7 144.2,406.2 152.3,409.3 160.3,413.0 167.9,417.2 175.2,421.9 182.1,427.2 188.7,432.9 194.8,439.1 200.5,445.8 205.6,452.8 210.3,460.2 214.4,467.9 217.9,475.8" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.8,399.8 123.6,399.5 130.4,399.1 137.2,398.5 144.0,397.7 150.8,396.8 157.5,395.7 164.2,394.5 170.9,393.1 177.6,391.6 184.2,389.9 190.7,388.1 197.3,386.1 203.8,384.0 210.2,381.8 216.6,379.4" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.7,400.6 127.4,401.8 136.0,403.6 144.5,405.9 152.7,408.8 160.8,412.3 168.6,416.3 176.1,420.9 183.3,425.9 190.1,431.4 196.5,437.4 202.5,443.7 208.1,450.5 213.2,457.7 217.8,465.1 221.9,472.9" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.6,399.7 127.1,399.3 135.6,398.5 144.1,397.5 152.6,396.3 161.1,394.8 169.4,393.0 177.8,391.0 186.0,388.8 194.2,386.4 202.4,383.7 210.4,380.7 218.4,377.5 226.2,374.1 234.0,370.5 241.6,366.6" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.2,399.9 122.4,399.6 128.5,399.2 134.7,398.7 140.8,398.1 147.0,397.3 153.1,396.5 159.2,395.4 165.3,394.3 171.3,393.1 177.3,391.7 183.3,390.2 189.3,388.5 195.2,386.8 201.1,384.9 207.0,382.9" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.8,400.8 127.6,402.3 136.2,404.5 144.5,407.5 152.6,411.2 160.4,415.5 167.7,420.5 174.6,426.1 181.0,432.2 186.8,438.9 192.1,446.1 196.7,453.7 200.6,461.6 203.9,469.9 206.5,478.4 208.3,487.1" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.5,399.8 122.9,399.3 129.4,398.6 135.8,397.7 142.2,396.5 148.5,395.1 154.8,393.5 161.0,391.6 167.2,389.5 173.2,387.3 179.2,384.7 185.1,382.0 190.9,379.1 196.5,375.9 202.1,372.6 207.5,369.0" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.2,400.3 124.4,401.0 131.6,402.0 138.7,403.3 145.7,405.0 152.7,407.0 159.5,409.3 166.2,411.9 172.9,414.8 179.3,418.0 185.6,421.5 191.8,425.4 197.7,429.4 203.5,433.8 209.1,438.4 214.4,443.3" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.5,399.7 125.0,399.1 132.4,398.2 139.8,397.0 147.2,395.5 154.5,393.7 161.7,391.6 168.8,389.2 175.8,386.5 182.7,383.6 189.5,380.4 196.2,376.9 202.7,373.1 209.0,369.1 215.2,364.8 221.2,360.3" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.5,399.4 124.9,398.2 132.2,396.3 139.3,393.9 146.1,390.9 152.7,387.3 159.0,383.2 165.0,378.6 170.5,373.6 175.6,368.1 180.2,362.2 184.4,355.9 188.0,349.3 191.0,342.5 193.5,335.4 195.4,328.1" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.7,400.5 127.4,401.5 136.0,403.0 144.6,404.9 153.0,407.4 161.2,410.3 169.3,413.6 177.1,417.5 184.8,421.7 192.1,426.4 199.3,431.5 206.1,437.0 212.5,442.9 218.7,449.1 224.5,455.7 229.9,462.5" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.4,399.2 126.8,397.5 134.9,395.0 142.7,391.8 150.2,387.8 157.2,383.1 163.8,377.7 169.8,371.7 175.2,365.1 179.9,358.1 183.9,350.6 187.1,342.7 189.5,334.6 191.2,326.3 192.0,317.8 192.0,309.4" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.0,400.0 122.0,400.1 128.0,400.2 133.9,400.3 139.9,400.5 145.9,400.7 151.9,400.9 157.9,401.2 163.9,401.5 169.8,401.8 175.8,402.2 181.8,402.6 187.8,403.0 193.7,403.5 199.7,404.0 205.7,404.5" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.4,398.8 126.6,396.5 134.3,393.0 141.6,388.5 148.1,383.1 153.8,376.7 158.5,369.7 162.2,362.1 164.9,354.0 166.3,345.6 166.6,337.1 165.8,328.7 163.7,320.4 160.5,312.5 156.3,305.2 151.1,298.5" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.4,400.2 124.9,400.7 132.3,401.4 139.7,402.3 147.0,403.5 154.4,404.9 161.6,406.5 168.8,408.4 176.0,410.5 183.1,412.8 190.1,415.3 197.0,418.1 203.8,421.1 210.6,424.2 217.2,427.6 223.7,431.2" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 118.0,399.8 125.9,399.3 133.9,398.6 141.8,397.6 149.7,396.4 157.5,395.0 165.3,393.3 173.0,391.4 180.7,389.3 188.3,386.9 195.8,384.3 203.3,381.5 210.7,378.4 217.9,375.2 225.1,371.7 232.2,368.0" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 117.4,399.1 124.7,397.3 131.6,394.7 138.2,391.2 144.4,387.0 150.0,382.0 154.9,376.4 159.2,370.3 162.6,363.7 165.3,356.7 167.1,349.4 167.9,342.0 167.9,334.5 167.0,327.1 165.2,319.9 162.6,312.9" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 116.4,399.2 122.6,397.7 128.6,395.5 134.4,392.5 139.7,388.9 144.5,384.7 148.8,379.9 152.5,374.7 155.6,369.0 158.0,363.1 159.6,356.8 160.5,350.5 160.6,344.1 160.0,337.7 158.6,331.4 156.5,325.3" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 119.0,399.5 127.9,398.7 136.7,397.3 145.5,395.5 154.2,393.3 162.8,390.6 171.2,387.5 179.4,384.0 187.5,380.1 195.3,375.8 203.0,371.1 210.3,366.0 217.5,360.5 224.3,354.8 230.8,348.6 237.0,342.2" fill="none" stroke="#8a948f" stroke-width="2" opacity=".55"/><polyline points="110.0,400.0 119.0,400.0 128.0,400.0 137.0,400.0 146.0,399.9 155.0,399.9 164.0,399.8 173.0,399.8 182.0,399.7 191.0,399.7 200.0,399.6 209.0,399.5 218.0,399.4 226.9,399.3 235.9,399.2 244.9,399.1 253.9,399.0" fill="none" stroke="#1f7a55" stroke-width="6" stroke-linecap="round"/><rect x="83.0" y="379.0" width="54.0" height="42.0" rx="6" fill="#1f7a55"/><path d="M118 390 L132 400 L118 410 z" fill="#fff"/><circle cx="640" cy="92" r="16" fill="none" stroke="#1f7a55" stroke-width="6"/><circle cx="640" cy="92" r="5" fill="#1f7a55"/><text x="612" y="100" text-anchor="end" fill="#1f7a55">目標點</text><rect x="30" y="510" width="34" height="22" fill="#e0812b" fill-opacity=".3"/><text x="74" y="530" fill="#4b5652">膨脹區</text><line x1="330" y1="521" x2="380" y2="521" stroke="#1f7a55" stroke-width="7" stroke-dasharray="16 10"/><text x="392" y="530" fill="#4b5652">全域路線</text><line x1="520" y1="521" x2="570" y2="521" stroke="#8a948f" stroke-width="3"/><text x="582" y="530" fill="#4b5652">取樣軌跡</text></svg>
+    <div class="eqs" style="flex:1">
+      <div class="eq"><div class="lab">代價地圖</div>
+        <div class="m"><span class="tex">c(d) = 252\, e^{-\alpha (d - r)}</span></div></div>
+      <div class="eq"><div class="lab">全域規劃：Hybrid-A*</div>
+        <div class="m"><span class="tex">f(n) = g(n) + h(n),\quad n = (x, y, \theta)</span></div></div>
+      <div class="eq"><div class="lab">局部控制：MPPI</div>
+        <div class="m"><span class="tex">\begin{aligned} u &\leftarrow u + \sum_{k=1}^{K} w_k\, \varepsilon_k \\ w_k &= \dfrac{e^{-S_k/\lambda}}{\sum_{j} e^{-S_j/\lambda}} \end{aligned}</span></div>
+        <div class="note"><span class="tex">K = 1500</span>，每條往前 54 步（<span class="tex">\Delta t = 0.1</span> s）</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-n="10">
+  <h2>回收辨識<small>YOLO11 · 四類</small></h2>
+  <div class="body">
+    <img class="pic" src="assets/yolo.jpg" style="width:688px;height:576px">
+    <div class="hw" style="flex:1">
+      <div><i>1</i><p>塑膠<span>寶特瓶、塑膠杯、布丁杯</span></p></div>
+      <div><i>2</i><p>金屬<span>鋁罐、鐵罐</span></p></div>
+      <div><i>3</i><p>紙類<span>鋁箔包、紙盒、紙碗</span></p></div>
+      <div><i style="background:var(--ink-3)">4</i><p>一般垃圾<span>衛生紙、吸管</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-n="11">
+  <h2>合成資料訓練</h2>
+  <div class="body" style="gap:44px">
+    <div style="width:450px;display:flex;flex-direction:column;gap:10px">
+      <div><img class="pic" src="assets/data_real.jpg" style="width:450px;height:253px"><div class="cap" style="margin-top:6px">實拍（RealSense）</div></div>
+      <div><img class="pic" src="assets/data_ai.jpg" style="width:450px;height:253px"><div class="cap" style="margin-top:6px">AI 生成（以實拍場景為參考）</div></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:26px">
+      <div>
+        <p style="font-size:28px;color:var(--ink-2);margin-bottom:10px">資料集 591 張</p>
+        <div style="display:flex;height:64px;border-radius:12px;overflow:hidden;font-size:28px;font-weight:900;color:#fff">
+          <div style="flex:343;background:var(--accent);display:flex;align-items:center;padding-left:18px">AI 生成 343</div>
+          <div style="flex:248;background:var(--main);display:flex;align-items:center;padding-left:18px">實拍 248</div>
+        </div>
+      </div>
+      <div class="stat">
+        <p style="margin:0 0 14px;color:var(--ink)">Test set（實拍照片，未參與訓練）· mAP50</p>
+        <table class="ab">
+          <tr><th></th><th>沒有 AI 圖</th><th></th><th>加上 AI 圖</th></tr>
+          <tr><td>人工拍攝（30 張）</td><td class="n0">0.90</td><td class="ar">→</td><td class="n1">0.97</td></tr>
+          <tr><td>機器人拍攝（21 張）</td><td class="n0">0.93</td><td class="ar">→</td><td class="n1">0.96</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-n="12">
+  <h2>座標轉換<small>像素 → 手臂座標</small></h2>
+  <div class="body col">
+    <div class="flow f11" style="gap:0">
+      <div class="step"><h3>像素＋深度</h3><div class="fx"><div class="m sm"><span class="tex">(u,\, v,\, d)</span></div></div><div class="mine">夾取點的像素與深度</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>相機座標</h3><div class="fx"><div class="m sm"><span class="tex">\begin{aligned} X &amp;= \dfrac{(u - c_x)\, d}{f_x} \\[4pt] Y &amp;= \dfrac{(v - c_y)\, d}{f_y} \\[4pt] Z &amp;= d \end{aligned}</span></div></div><div class="mine">針孔模型反投影</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>夾爪座標</h3><div class="fx"><div class="m sm"><span class="tex">{}^{\text{tcp}}T_{\text{cam}}</span></div></div><div class="mine">手眼校正（固定）</div></div>
+      <div class="arrow">›</div>
+      <div class="step"><h3>手臂底座</h3><div class="fx"><div class="m sm"><span class="tex">{}^{\text{base}}T_{\text{tcp}}</span></div></div><div class="mine">手臂正向運動學</div></div>
+    </div>
+    <div class="eq" style="margin-top:30px;padding:16px 26px;flex-direction:row;justify-content:space-evenly;align-items:center">
+      <div class="m" style="flex:none"><span class="tex">p_{\text{base}} = {}^{\text{base}}T_{\text{tcp}}\; {}^{\text{tcp}}T_{\text{cam}}\; p_{\text{cam}}</span></div>
+      <div class="m sm" style="flex:none;margin:0"><span class="tex">T_{4\times4} = \begin{bmatrix} R_{3\times3} & t_{3\times1} \\ 0_{1\times3} & 1 \end{bmatrix} ,\quad p = \begin{bmatrix} X & Y & Z & 1 \end{bmatrix}^{\top}</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide g3" data-n="13" data-steps="7">
+  <h2>夾取點計算<small>深度 → 上表面</small></h2>
+  <div class="body col" style="margin-top:22px">
+    <div id="g3d"><canvas id="g3d-inset" width="384" height="216"></canvas><div class="insetlab" id="g3il"></div>
+    </div>
+    <div class="g3dots" id="g3dots"></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-n="14">
+  <h2>夾取點實測</h2>
+  <div class="body">
+    <img class="pic" src="assets/grasp.jpg?v=3" style="width:704px;height:576px">
+    <div style="flex:1">
+      <ul>
+        <li><span style="color:#1f9a62">綠色</span>＝找到的上表面，<span style="color:#1f7a55">深綠點</span>＝夾取點，<span style="color:#e0812b">橘點</span>＝框的中心</li>
+        <li>純幾何計算，不需要訓練</li>
+        <li>太扁或缺深度 → 不夾</li>
+      </ul>
+      <div class="stat" style="margin-top:22px"><div class="big">26 / 31<span>個物件</span></div><p>堆疊場景，84%</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-n="15">
+  <h2>自動流程<small>每次只夾一件</small></h2>
+  <div class="body">
+    <svg viewBox="0 0 640 560" width="640" height="560" font-family="Noto Sans TC" font-size="30" font-weight="700" id="loop"><defs><marker id="la" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a948f"/></marker></defs><path d="M402 102 A200 200 0 0 1 468 151" fill="none" stroke="#8a948f" stroke-width="5" marker-end="url(#la)"/><path d="M519 306 A200 200 0 0 1 493 385" fill="none" stroke="#8a948f" stroke-width="5" marker-end="url(#la)"/><path d="M361 481 A200 200 0 0 1 279 481" fill="none" stroke="#8a948f" stroke-width="5" marker-end="url(#la)"/><path d="M147 385 A200 200 0 0 1 121 306" fill="none" stroke="#8a948f" stroke-width="5" marker-end="url(#la)"/><path d="M172 151 A200 200 0 0 1 238 102" fill="none" stroke="#8a948f" stroke-width="5" marker-end="url(#la)"/><rect x="270" y="51" width="100" height="68" rx="34" fill="#1f7a55"/><text x="320" y="96" text-anchor="middle" fill="#fff">拍照</text><rect x="460" y="189" width="100" height="68" rx="34" fill="#e3f2ea"/><text x="510" y="234" text-anchor="middle" fill="#1d2421">辨識</text><rect x="328" y="413" width="220" height="68" rx="34" fill="#e3f2ea"/><text x="438" y="458" text-anchor="middle" fill="#1d2421">挑最上面那件</text><rect x="137" y="413" width="130" height="68" rx="34" fill="#e3f2ea"/><text x="202" y="458" text-anchor="middle" fill="#1d2421">夾起來</text><rect x="80" y="189" width="100" height="68" rx="34" fill="#e3f2ea"/><text x="130" y="234" text-anchor="middle" fill="#1d2421">放好</text><text x="320" y="297" text-anchor="middle" fill="#8a948f" font-size="26">一次一件</text></svg>
+    <div style="flex:1">
+      <img class="pic" src="assets/ui.jpg" style="width:100%;height:330px;object-fit:contain;background:#eef1f0">
+      <div style="display:flex;gap:20px;margin-top:24px">
+        <div class="stat" style="flex:1"><div class="big" style="font-size:56px">~25<span>秒／件</span></div></div>
+        <div class="stat" style="flex:1.3"><div class="big" style="font-size:56px">20 / 24<span>夾起來</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-n="16">
+  <h2>現況與下一步</h2>
+  <div class="body">
+    <div class="next">
+      <div class="done"><h3>已經可以</h3><ul>
+        <li>開到指定點位</li>
+        <li>辨識四類回收物</li>
+        <li>從堆疊裡挑最上面的夾</li>
+        <li>按一下自動連續搬運</li>
+      </ul></div>
+      <div class="todo"><h3>接下來</h3><ul>
+        <li>夾起來的東西會擋住相機</li>
+        <li>沒夾到時流程要能發現</li>
+        <li>斜放物體的夾取</li>
+        <li>導航和夾取接成同一趟</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide end" data-n="17">
+  <h1>Thank you</h1>
+</section>
+
+</div>
+
+<div id="tools">
+  <button data-t="pen" title="畫筆（P）"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+  <button data-t="color" title="換顏色"><span class="sw"></span></button>
+  <button data-t="clear" title="清除這頁的筆跡（C）"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  <button data-t="laser" title="雷射筆（L）"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button data-t="zoom" title="框選放大（Z）；放大後點一下或按 Esc 回來"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg></button>
+</div>
+<div id="laser"></div>
+<script src="assets/katex/katex.min.js"></script>
+<script>document.querySelectorAll('.tex').forEach(function(e){katex.render(e.textContent,e,{throwOnError:false,displayMode:!!e.closest('.m')});});</script>
+<script src="assets/three.min.js"></script>
+<script src="assets/grasp3d.js?v=9"></script>
+<script src="assets/tm12kin.js?v=2"></script>
+<script src="assets/tm12s_mesh.js?v=1"></script>
+<script src="assets/concept3d_v2.js?v=5"></script>
+<script>
+(function(){
+  var onShow=null, stage=document.getElementById('stage'), slides=[].slice.call(document.querySelectorAll('.slide')), cur=0, step=0;
+  function fit(){var s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+  var yt=document.getElementById('yt');
+  // YouTube needs the page's address as referrer; a page opened as a local file has none (error 153), so it gets a link instead
+  function video(on){ if(!on){ yt.innerHTML=''; return; } if(yt.firstChild) return; var id=yt.dataset.id;
+    if(location.protocol==='file:') yt.innerHTML='<a href="https://youtu.be/'+id+'" target="_blank" rel="noopener" style="background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg)">▶ 在 YouTube 播放</a>';
+    else yt.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; }
+  var dots=document.getElementById('g3dots'); for(var i=0;i<=7;i++) dots.appendChild(document.createElement('i'));
+  function g3(){ var on=slides[cur].classList.contains('g3'); if(!on) return;
+    [].forEach.call(dots.children,function(d,k){d.className=k<=step?'on':'';});
+    if(window.Grasp3D) Grasp3D.stage(step); }
+  function maxStep(){ return parseInt(slides[cur].getAttribute('data-steps')||'0',10); }
+  function show(n,atEnd){ n=Math.max(0,Math.min(slides.length-1,n)); slides[cur].classList.remove('active'); cur=n; slides[cur].classList.add('active');
+    step=atEnd?maxStep():0; video(slides[cur].contains(yt)); g3(); history.replaceState(null,'','#'+(cur+1)); if(onShow) onShow(); }
+  function next(){ if(step<maxStep()){step++;g3();} else show(cur+1); }
+  function prev(){ if(step>0){step--;g3();} else show(cur-1,true); }
+  addEventListener('resize',fit);
+  addEventListener('keydown',function(e){
+    if(e.target.closest&&e.target.closest('#cxctrl')&&document.activeElement) document.activeElement.blur();   // after using the playback bar, keys still turn slides
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if(e.key==='Home') show(0); else if(e.key==='End') show(slides.length-1);
+    else if(e.key==='f'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  stage.addEventListener('click',function(e){ if(e.target.closest('iframe,a,.video,#cxctrl')) return; if(e.target.closest('#g3d')&&window.Grasp3D&&Grasp3D.dragged()) return; var r=stage.getBoundingClientRect(); if(e.clientX<r.left+r.width/3) prev(); else next(); });
+
+  // ---------- presenter tools: pen, laser pointer, drag-to-zoom ----------
+  var wrap=document.createElement('div'); wrap.id='zoomwrap'; while(stage.firstChild) wrap.appendChild(stage.firstChild); stage.appendChild(wrap);
+  var ink=document.createElement('canvas'); ink.id='ink'; ink.width=1600; ink.height=900; wrap.appendChild(ink);
+  var zsel=document.createElement('div'); zsel.id='zsel'; zsel.innerHTML='<i></i>'; stage.appendChild(zsel);
+  var ctx=ink.getContext('2d'), INK={}, COLS=['#e53935','#1e66f5','#1f7a55','#111111'], ci=0, mode=null, Z={s:1,x:0,y:0};
+  var tools=document.getElementById('tools'), laser=document.getElementById('laser'), sw=tools.querySelector('.sw'); sw.style.background=COLS[0];
+  function sp(e){ var r=stage.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*1600, y:(e.clientY-r.top)/r.height*900}; }   // stage px
+  function cp(e){ var p=sp(e); return {x:Z.x+p.x/Z.s, y:Z.y+p.y/Z.s}; }   // slide px (through the zoom)
+  function redraw(){ ctx.clearRect(0,0,1600,900); (INK[cur]||[]).forEach(function(st){ ctx.strokeStyle=st.c; ctx.lineWidth=5; ctx.lineCap=ctx.lineJoin='round'; ctx.beginPath(); st.p.forEach(function(q,i){ i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); }); if(st.p.length===1) ctx.lineTo(st.p[0].x+.1,st.p[0].y); ctx.stroke(); }); }
+  function setZoom(s,x,y){ Z={s:s,x:x,y:y}; wrap.style.transform='scale('+s+') translate('+(-x)+'px,'+(-y)+'px)'; stage.classList.toggle('zoomed',s>1); }
+  function setMode(m){ mode=(mode===m)?null:m; ['pen','laser','zoom'].forEach(function(k){ stage.classList.toggle(k,mode===k); tools.querySelector('[data-t='+k+']').classList.toggle('on',mode===k); }); tools.classList.toggle('on',!!mode); laser.style.display='none'; }
+  tools.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var t=b.dataset.t;
+    if(t==='color'){ ci=(ci+1)%COLS.length; sw.style.background=COLS[ci]; if(mode!=='pen') setMode('pen'); }
+    else if(t==='clear'){ INK[cur]=[]; redraw(); } else setMode(t); b.blur(); });
+  var stroke=null;
+  ink.addEventListener('pointerdown',function(e){ if(mode!=='pen') return; ink.setPointerCapture(e.pointerId); stroke={c:COLS[ci],p:[cp(e)]}; (INK[cur]=INK[cur]||[]).push(stroke); redraw(); });
+  ink.addEventListener('pointermove',function(e){ if(stroke){ stroke.p.push(cp(e)); redraw(); } });
+  ink.addEventListener('pointerup',function(){ stroke=null; });
+  addEventListener('pointermove',function(e){ if(mode==='laser'){ var r=stage.getBoundingClientRect(), inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom; laser.style.display=inside?'block':'none'; laser.style.left=e.clientX+'px'; laser.style.top=e.clientY+'px'; } });
+  var z0=null, zi=zsel.firstChild;
+  zsel.addEventListener('pointerdown',function(e){ zsel.setPointerCapture(e.pointerId); z0=sp(e); zi.style.display='block'; zi.style.left=z0.x+'px'; zi.style.top=z0.y+'px'; zi.style.width=zi.style.height='0px'; });
+  zsel.addEventListener('pointermove',function(e){ if(!z0) return; var p=sp(e); zi.style.left=Math.min(p.x,z0.x)+'px'; zi.style.top=Math.min(p.y,z0.y)+'px'; zi.style.width=Math.abs(p.x-z0.x)+'px'; zi.style.height=Math.abs(p.y-z0.y)+'px'; });
+  zsel.addEventListener('pointerup',function(e){ if(!z0) return; var p=sp(e), w=Math.abs(p.x-z0.x), h=Math.abs(p.y-z0.y); zi.style.display='none';
+    if(w>20&&h>20){ var a={x:Z.x+Math.min(p.x,z0.x)/Z.s, y:Z.y+Math.min(p.y,z0.y)/Z.s, w:w/Z.s, h:h/Z.s}, s=Math.min(8,1600/a.w,900/a.h);
+      setZoom(s, Math.max(0,Math.min(1600-1600/s, a.x+a.w/2-800/s)), Math.max(0,Math.min(900-900/s, a.y+a.h/2-450/s))); setMode('zoom'); justZoomed=true; }
+    z0=null; });
+  function unzoom(){ setZoom(1,0,0); }
+  var justZoomed=false;
+  stage.addEventListener('click',function(e){ if(justZoomed){ justZoomed=false; e.stopImmediatePropagation(); return; } if(Z.s>1&&!mode){ e.stopImmediatePropagation(); unzoom(); } },true);   // while zoomed, a click goes back instead of to the next slide
+  stage.addEventListener('click',function(e){ if(mode) e.stopImmediatePropagation(); },true);   // no page turns while a tool is on
+  addEventListener('keydown',function(e){ if(e.target.closest&&e.target.closest('input,textarea')) return;
+    var k=e.key.toLowerCase();
+    if(k==='p') setMode('pen'); else if(k==='l') setMode('laser'); else if(k==='z') setMode('zoom');
+    else if(k==='c'){ INK[cur]=[]; redraw(); }
+    else if(e.key==='Escape'){ if(mode) setMode(mode); else unzoom(); } });
+  onShow=function(){ unzoom(); redraw(); };
+  fit(); slides[0].classList.add('active');
+  var h=location.hash.slice(1).split('.'); show((parseInt(h[0],10)||1)-1); if(h[1]){step=Math.min(maxStep(),parseInt(h[1],10)||0); g3();}
+})();
+</script>
+</body>
+</html>
